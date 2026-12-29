@@ -1,0 +1,669 @@
+```html
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ถึงเธอคนพิเศษ... 💜</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Mali & Prompt -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Prompt:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Canvas Confetti for celebration effect -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+        /* Base Styles & Fonts */
+        body {
+            font-family: 'Mali', 'Prompt', sans-serif;
+            background: linear-gradient(135deg, #f5f0ff 0%, #ebe0ff 50%, #fdf2f8 100%);
+            color: #4a3560;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        .font-prompt {
+            font-family: 'Prompt', sans-serif;
+        }
+
+        /* Floating Background Hearts */
+        .bg-hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .floating-heart {
+            position: absolute;
+            bottom: -50px;
+            opacity: 0.4;
+            animation: floatUp linear infinite;
+            color: #c084fc;
+        }
+
+        @keyframes floatUp {
+            0% {
+                transform: translateY(0) rotate(0deg) scale(1);
+                opacity: 0;
+            }
+            15% {
+                opacity: 0.5;
+            }
+            85% {
+                opacity: 0.4;
+            }
+            100% {
+                transform: translateY(-110vh) rotate(360deg) scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Interactive Envelope Styles */
+        .envelope-wrapper {
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .envelope {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            background: #d8b4fe;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 15px 35px rgba(139, 92, 246, 0.25);
+            transition: transform 0.3s ease;
+        }
+
+        @media (min-width: 640px) {
+            .envelope {
+                width: 360px;
+                height: 230px;
+            }
+        }
+
+        .envelope:hover {
+            transform: translateY(-5px);
+        }
+
+        .envelope-wrapper.open .envelope:hover {
+            transform: none;
+        }
+
+        /* Envelope Flap */
+        .flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 110px solid #c084fc;
+            transform-origin: top;
+            transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1), z-index 0.2s 0.3s;
+            z-index: 4;
+            border-radius: 8px 8px 0 0;
+        }
+
+        @media (min-width: 640px) {
+            .flap {
+                border-left: 180px solid transparent;
+                border-right: 180px solid transparent;
+                border-top: 125px solid #c084fc;
+            }
+        }
+
+        .envelope-wrapper.open .flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Envelope Front Pockets */
+        .pocket {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid #e9d5ff;
+            border-right: 150px solid #e9d5ff;
+            border-bottom: 100px solid #d8b4fe;
+            border-top: 100px solid transparent;
+            border-radius: 0 0 16px 16px;
+            z-index: 3;
+            pointer-events: none;
+        }
+
+        @media (min-width: 640px) {
+            .pocket {
+                border-left: 180px solid #e9d5ff;
+                border-right: 180px solid #e9d5ff;
+                border-bottom: 115px solid #d8b4fe;
+                border-top: 115px solid transparent;
+            }
+        }
+
+        /* Heart Seal */
+        .seal {
+            position: absolute;
+            top: 85px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: #f472b6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(244, 114, 182, 0.5);
+            z-index: 5;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            border: 3px solid #fff;
+        }
+
+        @media (min-width: 640px) {
+            .seal {
+                top: 98px;
+                width: 56px;
+                height: 56px;
+            }
+        }
+
+        .envelope-wrapper.open .seal {
+            opacity: 0;
+            transform: translateX(-50%) scale(0);
+            pointer-events: none;
+        }
+
+        /* Letter inside Envelope */
+        .letter {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            height: 85%;
+            background: #ffffff;
+            border-radius: 12px;
+            padding: 18px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+            z-index: 2;
+            transition: transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1) 0.4s, opacity 0.5s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            border: 2px dashed #e9d5ff;
+        }
+
+        .envelope-wrapper.open .letter {
+            transform: translate(-50%, -125px);
+            z-index: 6;
+            height: auto;
+            min-height: 220px;
+            box-shadow: 0 20px 40px rgba(139, 92, 246, 0.25);
+        }
+
+        /* Polaroid Card Styles */
+        .polaroid {
+            background: #ffffff;
+            padding: 12px 12px 24px 12px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(126, 34, 206, 0.12);
+            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+            border: 1px solid #f3e8ff;
+        }
+
+        .polaroid:hover {
+            transform: scale(1.04) rotate(0deg) !important;
+            box-shadow: 0 20px 35px rgba(126, 34, 206, 0.22);
+            z-index: 10;
+        }
+
+        /* Button Pulse Animation */
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-soft-pulse {
+            animation: softPulse 2.5s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-900">
+
+    <!-- Floating Hearts Background Container -->
+    <div id="bg-hearts" class="bg-hearts"></div>
+
+    <!-- Main Content Wrapper -->
+    <div class="relative z-10 w-full max-w-4xl mx-auto px-4 sm:px-6 pb-20">
+
+        <!-- ============================================== -->
+        <!-- SECTION 1: Interactive Envelope Opening        -->
+        <!-- ============================================== -->
+        <section id="section-envelope" class="min-h-screen flex flex-col items-center justify-center py-12 text-center">
+            <div class="mb-6">
+                <span class="inline-block px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm text-purple-600 text-sm font-medium shadow-sm border border-purple-100 mb-3">
+                    ✨ ของขวัญชิ้นเล็กๆ สำหรับคนพิเศษ
+                </span>
+                <h1 class="text-3xl sm:text-4xl md:text-5xl font-bold text-purple-800 drop-shadow-sm">
+                    ถึงเธอคนพิเศษ... 💜
+                </h1>
+                <p id="envelope-hint" class="mt-3 text-purple-600/80 text-sm sm:text-base animate-pulse">
+                    (ลองแตะที่ซองจดหมายเพื่อเปิดอ่านดูสิ)
+                </p>
+            </div>
+
+            <!-- Spacer when letter pops up -->
+            <div id="envelope-spacer" class="h-0 transition-all duration-700"></div>
+
+            <!-- The Envelope -->
+            <div id="envelope-wrapper" class="envelope-wrapper my-6" onclick="openEnvelope()">
+                <div class="envelope">
+                    <div class="flap"></div>
+                    <div class="pocket"></div>
+                    <div class="seal">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                        </svg>
+                    </div>
+                    <!-- Letter Content -->
+                    <div class="letter" onclick="event.stopPropagation()">
+                        <span class="text-2xl mb-1">💌</span>
+                        <h3 class="text-lg sm:text-xl font-bold text-purple-700 mb-2">ถึงเธอ...</h3>
+                        <p class="text-xs sm:text-sm text-purple-900/80 leading-relaxed font-prompt">
+                            ขอบคุณที่เข้ามาเป็นเรื่องราวดีๆ ในทุกๆ วันของเค้านะ
+                            อยู่ด้วยกันแล้วมีความสุขมากๆ เลย รักเธอที่สุดในโลกเลยรู้มั้ย 💜
+                        </p>
+                        <p class="text-xs text-pink-500 font-semibold mt-3">— จากเค้าเอง —</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons after opening -->
+            <div id="envelope-actions" class="mt-8 opacity-0 pointer-events-none transition-all duration-700 translate-y-4 flex flex-wrap gap-3 justify-center">
+                <a href="#section-counter" class="px-6 py-3 rounded-full bg-gradient-to-r from-purple-500 to-pink-400 text-white font-semibold shadow-lg shadow-purple-300/50 hover:shadow-purple-400/60 hover:-translate-y-0.5 transition-all flex items-center gap-2">
+                    <span>ไปดูหน้าต่อไปกัน</span>
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                </a>
+                <button onclick="resetEnvelope()" class="px-5 py-3 rounded-full bg-white/80 text-purple-600 font-medium shadow-sm hover:bg-white border border-purple-200 transition-all text-sm">
+                    ปิดซองจดหมาย
+                </button>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SECTION 2: Live Relationship Counter           -->
+        <!-- ============================================== -->
+        <section id="section-counter" class="py-16 sm:py-24 flex flex-col items-center justify-center text-center">
+            <div class="w-full bg-white/75 backdrop-blur-md rounded-3xl p-6 sm:p-10 shadow-xl shadow-purple-200/40 border border-white">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-purple-100 text-purple-500 mb-4 shadow-inner">
+                    <svg class="w-7 h-7" fill="currentColor" viewBox="0 0 24 24">
+                        <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/>
+                    </svg>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-bold text-purple-800">เราอยู่ด้วยกันมาแล้ว...</h2>
+                <p class="text-sm sm:text-base text-purple-500 mt-1 font-prompt">ตั้งแต่วันที่ 8 ธันวาคม 2569</p>
+
+                <!-- Timer Grid -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 mt-8">
+                    <div class="bg-gradient-to-b from-purple-50 to-white rounded-2xl p-4 sm:p-5 border border-purple-100 shadow-sm">
+                        <div id="count-days" class="text-3xl sm:text-5xl font-bold text-purple-600 tabular-nums">0</div>
+                        <div class="text-xs sm:text-sm text-purple-400 font-medium mt-1">วัน</div>
+                    </div>
+                    <div class="bg-gradient-to-b from-purple-50 to-white rounded-2xl p-4 sm:p-5 border border-purple-100 shadow-sm">
+                        <div id="count-hours" class="text-3xl sm:text-5xl font-bold text-purple-600 tabular-nums">00</div>
+                        <div class="text-xs sm:text-sm text-purple-400 font-medium mt-1">ชั่วโมง</div>
+                    </div>
+                    <div class="bg-gradient-to-b from-purple-50 to-white rounded-2xl p-4 sm:p-5 border border-purple-100 shadow-sm">
+                        <div id="count-minutes" class="text-3xl sm:text-5xl font-bold text-purple-600 tabular-nums">00</div>
+                        <div class="text-xs sm:text-sm text-purple-400 font-medium mt-1">นาที</div>
+                    </div>
+                    <div class="bg-gradient-to-b from-pink-50 to-white rounded-2xl p-4 sm:p-5 border border-pink-100 shadow-sm">
+                        <div id="count-seconds" class="text-3xl sm:text-5xl font-bold text-pink-500 tabular-nums">00</div>
+                        <div class="text-xs sm:text-sm text-pink-400 font-medium mt-1">วินาที</div>
+                    </div>
+                </div>
+
+                <!-- Sweet Quote Switcher -->
+                <div class="mt-8 pt-6 border-t border-purple-100/80 flex flex-col items-center">
+                    <p id="love-quote" class="text-sm sm:text-base text-purple-700 font-medium min-h-[28px] transition-opacity duration-300">
+                        "ทุกๆ วินาทีที่มีเธออยู่ข้างๆ คือเวลาที่ดีที่สุดเลยนะ"
+                    </p>
+                    <button onclick="changeQuote()" class="mt-3 px-4 py-1.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-700 text-xs font-medium transition-colors flex items-center gap-1.5">
+                        <span>สุ่มข้อความน่ารักๆ</span> <span>🔄</span>
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SECTION 3: Polaroid Photo Gallery              -->
+        <!-- ============================================== -->
+        <section id="section-gallery" class="py-16 sm:py-20 text-center">
+            <div class="mb-10">
+                <span class="inline-block px-4 py-1 rounded-full bg-purple-100 text-purple-600 text-xs font-semibold mb-2">OUR MEMORIES</span>
+                <h2 class="text-2xl sm:text-3xl font-bold text-purple-800">ความทรงจำดีๆ ของเรา 📸</h2>
+                <p class="text-xs sm:text-sm text-purple-600/80 mt-2 font-prompt">
+                    (กดที่รูปเพื่ออัปโหลดรูปคู่จริงจากเครื่องมาลองใส่ได้เลยนะ!)
+                </p>
+            </div>
+
+            <!-- Polaroid Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8 sm:gap-10 px-2">
+                <!-- Card 1 -->
+                <label class="polaroid transform -rotate-2 cursor-pointer block text-left">
+                    <input type="file" accept="image/*" class="hidden" onchange="previewImage(this, 'img-1')">
+                    <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-purple-100 to-pink-100 overflow-hidden flex items-center justify-center relative group">
+                        <img id="img-1" class="w-full h-full object-cover hidden" alt="ความทรงจำ 1">
+                        <div class="flex flex-col items-center text-purple-400 group-hover:scale-110 transition-transform p-4 text-center">
+                            <span class="text-4xl mb-2">🥰</span>
+                            <span class="text-xs font-prompt">แตะเพื่อใส่รูปคู่</span>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm sm:text-base font-medium text-purple-800 text-center">วันแรกที่เจอกัน เธอน่ารักมากกก</p>
+                </label>
+
+                <!-- Card 2 -->
+                <label class="polaroid transform rotate-2 cursor-pointer block text-left">
+                    <input type="file" accept="image/*" class="hidden" onchange="previewImage(this, 'img-2')">
+                    <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-pink-100 to-purple-100 overflow-hidden flex items-center justify-center relative group">
+                        <img id="img-2" class="w-full h-full object-cover hidden" alt="ความทรงจำ 2">
+                        <div class="flex flex-col items-center text-pink-400 group-hover:scale-110 transition-transform p-4 text-center">
+                            <span class="text-4xl mb-2">🍦</span>
+                            <span class="text-xs font-prompt">แตะเพื่อใส่รูปคู่</span>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm sm:text-base font-medium text-purple-800 text-center">ไปกินของอร่อยด้วยกัน อ้วนไปด้วยกันนะเธอ</p>
+                </label>
+
+                <!-- Card 3 -->
+                <label class="polaroid transform -rotate-1 cursor-pointer block text-left">
+                    <input type="file" accept="image/*" class="hidden" onchange="previewImage(this, 'img-3')">
+                    <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-indigo-100 to-purple-100 overflow-hidden flex items-center justify-center relative group">
+                        <img id="img-3" class="w-full h-full object-cover hidden" alt="ความทรงจำ 3">
+                        <div class="flex flex-col items-center text-indigo-400 group-hover:scale-110 transition-transform p-4 text-center">
+                            <span class="text-4xl mb-2">🌙</span>
+                            <span class="text-xs font-prompt">แตะเพื่อใส่รูปคู่</span>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm sm:text-base font-medium text-purple-800 text-center">คุยกันก่อนนอนทุกคืน ไม่อยากวางสายเลย</p>
+                </label>
+
+                <!-- Card 4 -->
+                <label class="polaroid transform rotate-1 cursor-pointer block text-left sm:col-span-2 lg:col-span-1 lg:col-start-2">
+                    <input type="file" accept="image/*" class="hidden" onchange="previewImage(this, 'img-4')">
+                    <div class="w-full aspect-square rounded-lg bg-gradient-to-br from-purple-200/70 to-pink-100 overflow-hidden flex items-center justify-center relative group">
+                        <img id="img-4" class="w-full h-full object-cover hidden" alt="ความทรงจำ 4">
+                        <div class="flex flex-col items-center text-purple-500 group-hover:scale-110 transition-transform p-4 text-center">
+                            <span class="text-4xl mb-2">💜</span>
+                            <span class="text-xs font-prompt">แตะเพื่อใส่รูปคู่</span>
+                        </div>
+                    </div>
+                    <p class="mt-4 text-sm sm:text-base font-medium text-purple-800 text-center">รูปโปรดของเค้า เพราะมีรอยยิ้มของเธอ</p>
+                </label>
+            </div>
+        </section>
+
+        <!-- ============================================== -->
+        <!-- SECTION 4: Playful Question Game               -->
+        <!-- ============================================== -->
+        <section id="section-question" class="py-16 sm:py-24 flex flex-col items-center justify-center text-center">
+            <div class="w-full max-w-lg bg-white/80 backdrop-blur-md rounded-3xl p-8 sm:p-10 shadow-xl shadow-purple-200/50 border border-white relative overflow-hidden">
+                
+                <!-- Question State -->
+                <div id="question-box">
+                    <div class="text-5xl mb-4 animate-bounce">🥺</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-purple-800 mb-2">ถามอะไรหน่อยสิ...</h2>
+                    <p class="text-xl sm:text-2xl font-bold text-pink-500 mb-8">รักเค้ามั้ย? 💜</p>
+
+                    <div id="buttons-area" class="relative h-28 flex items-center justify-center gap-4">
+                        <!-- YES Button -->
+                        <button id="btn-yes" onclick="sayYes()" class="px-8 py-3.5 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bold text-lg shadow-lg shadow-pink-300/50 hover:shadow-pink-400/70 transition-all duration-300 z-10 animate-soft-pulse">
+                            รักที่สุดเลย 💖
+                        </button>
+
+                        <!-- NO Button (Runaway) -->
+                        <button id="btn-no" onmouseover="runAway()" ontouchstart="runAway(event)" onclick="runAway(event)" class="px-6 py-3 rounded-full bg-gray-100 text-gray-500 font-semibold text-base border border-gray-200 shadow-sm transition-all duration-200">
+                            ไม่รัก
+                        </button>
+                    </div>
+                    <p id="runaway-hint" class="text-xs text-purple-400 mt-4 h-4"></p>
+                </div>
+
+                <!-- Success State (Hidden initially) -->
+                <div id="success-box" class="hidden py-4">
+                    <div class="text-6xl mb-4 animate-bounce">🥳💜</div>
+                    <h2 class="text-2xl sm:text-3xl font-bold text-purple-800 mb-3">
+                        รู้แล้วว่าเธอรักเค้าาา 💖
+                    </h2>
+                    <p class="text-sm sm:text-base text-purple-700 leading-relaxed font-prompt mb-6">
+                        เค้าก็รักเธอเหมือนกันนะ! ขอบคุณที่เป็นแฟนที่น่ารักที่สุดในโลกของเค้า
+                        ขอให้เราอยู่รักกันแบบนี้ไปนานๆ เลยนะเธอ 🥰
+                    </p>
+                    <button onclick="fireConfetti()" class="px-6 py-2.5 rounded-full bg-purple-100 text-purple-700 font-semibold text-sm hover:bg-purple-200 transition-colors">
+                        กดจุดพลุหัวใจอีกรอบ 🎉
+                    </button>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer & Back to Top -->
+        <footer class="text-center pt-6 pb-8">
+            <a href="#section-envelope" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white/70 hover:bg-white text-purple-600 text-sm font-medium shadow-sm border border-purple-100 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                <span>กลับไปด้านบน</span>
+            </a>
+            <p class="text-xs text-purple-400/90 mt-6 font-prompt">
+                Made with 💜 just for you
+            </p>
+        </footer>
+
+    </div>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // 1. Floating Background Hearts Generator
+        function createBgHearts() {
+            const container = document.getElementById('bg-hearts');
+            const symbols = ['💜', '💗', '✨', '🤍'];
+            for (let i = 0; i < 18; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'floating-heart';
+                heart.innerText = symbols[Math.floor(Math.random() * symbols.length)];
+                heart.style.left = Math.random() * 100 + 'vw';
+                heart.style.fontSize = (Math.random() * 16 + 14) + 'px';
+                heart.style.animationDuration = (Math.random() * 8 + 10) + 's';
+                heart.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(heart);
+            }
+        }
+
+        // 2. Interactive Envelope Logic
+        let isEnvelopeOpen = false;
+        function openEnvelope() {
+            if (isEnvelopeOpen) return;
+            isEnvelopeOpen = true;
+            const wrapper = document.getElementById('envelope-wrapper');
+            const actions = document.getElementById('envelope-actions');
+            const hint = document.getElementById('envelope-hint');
+            const spacer = document.getElementById('envelope-spacer');
+
+            wrapper.classList.add('open');
+            spacer.style.height = '130px';
+            hint.style.opacity = '0';
+
+            setTimeout(() => {
+                actions.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+                fireConfettiSmall();
+            }, 600);
+        }
+
+        function resetEnvelope() {
+            isEnvelopeOpen = false;
+            const wrapper = document.getElementById('envelope-wrapper');
+            const actions = document.getElementById('envelope-actions');
+            const hint = document.getElementById('envelope-hint');
+            const spacer = document.getElementById('envelope-spacer');
+
+            wrapper.classList.remove('open');
+            spacer.style.height = '0px';
+            hint.style.opacity = '1';
+            actions.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+        }
+
+        // 3. Live Relationship Counter (Since Dec 8, 2026 00:00:00)
+        const startDate = new Date('2026-12-08T00:00:00+07:00').getTime();
+
+        function updateCounter() {
+            const now = new Date().getTime();
+            const diff = Math.max(0, now - startDate);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+            const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+            document.getElementById('count-days').innerText = days;
+            document.getElementById('count-hours').innerText = String(hours).padStart(2, '0');
+            document.getElementById('count-minutes').innerText = String(minutes).padStart(2, '0');
+            document.getElementById('count-seconds').innerText = String(seconds).padStart(2, '0');
+        }
+
+        // Cute Quotes Switcher
+        const quotes = [
+            '"ทุกๆ วินาทีที่มีเธออยู่ข้างๆ คือเวลาที่ดีที่สุดเลยนะ"',
+            '"เธอคือความโชคดีที่สุดในชีวิตของเค้าเลย"',
+            '"ไม่ว่าจะเหนื่อยแค่ไหน แค่ได้ยินเสียงเธอก็หายเหนื่อยแล้ว"',
+            '"ขอบคุณที่ยอมทนความกวนของเค้านะ รักเธอที่สุด!"',
+            '"อยู่สร้างความทรงจำดีๆ ด้วยกันไปเรื่อยๆ เลยนะเธอ"'
+        ];
+        let quoteIndex = 0;
+
+        function changeQuote() {
+            const el = document.getElementById('love-quote');
+            el.style.opacity = '0';
+            setTimeout(() => {
+                quoteIndex = (quoteIndex + 1) % quotes.length;
+                el.innerText = quotes[quoteIndex];
+                el.style.opacity = '1';
+            }, 250);
+        }
+
+        // 4. Client-side Polaroid Image Upload Preview
+        function previewImage(input, imgId) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = document.getElementById(imgId);
+                    img.src = e.target.result;
+                    img.classList.remove('hidden');
+                    // Hide placeholder icon sibling
+                    img.nextElementSibling.classList.add('hidden');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // 5. Playful Runaway Button Game
+        let yesScale = 1;
+        let escapeCount = 0;
+        const hints = [
+            'แหน่ะ กดไม่โดนหรอกกก 😜',
+            'ปุ่มนี้เสียแล้ว กดอีกปุ่มดีกว่านะ!',
+            'แน่ใจหรอว่าจะกดไม่รักอะ 🥺',
+            'ยอมแพ้แล้วกดรักเค้าเถอะน่าา 💜'
+        ];
+
+        function runAway(e) {
+            if (e) e.preventDefault();
+            const btnNo = document.getElementById('btn-no');
+            const btnYes = document.getElementById('btn-yes');
+            const hint = document.getElementById('runaway-hint');
+            const area = document.getElementById('buttons-area');
+
+            const areaRect = area.getBoundingClientRect();
+            const btnRect = btnNo.getBoundingClientRect();
+
+            // Calculate random position within the container
+            const maxX = (areaRect.width / 2) - (btnRect.width / 2) - 10;
+            const maxY = 50;
+            const randomX = (Math.random() * 2 - 1) * maxX;
+            const randomY = (Math.random() * 2 - 1) * maxY;
+
+            btnNo.style.position = 'absolute';
+            btnNo.style.transform = `translate(${randomX}px, ${randomY}px)`;
+
+            // Slightly enlarge YES button each time
+            if (yesScale < 1.5) {
+                yesScale += 0.1;
+                btnYes.style.transform = `scale(${yesScale})`;
+            }
+
+            // Show playful hint
+            hint.innerText = hints[escapeCount % hints.length];
+            escapeCount++;
+        }
+
+        function sayYes() {
+            document.getElementById('question-box').classList.add('hidden');
+            document.getElementById('success-box').classList.remove('hidden');
+            fireConfetti();
+        }
+
+        // Confetti Helpers
+        function fireConfettiSmall() {
+            confetti({
+                particleCount: 50,
+                spread: 60,
+                origin: { y: 0.6 },
+                colors: ['#a855f7', '#ec4899', '#d8b4fe', '#fbcfe8']
+            });
+        }
+
+        function fireConfetti() {
+            const duration = 2000;
+            const end = Date.now() + duration;
+
+            (function frame() {
+                confetti({
+                    particleCount: 6,
+                    angle: 60,
+                    spread: 55,
+                    origin: { x: 0 },
+                    colors: ['#a855f7', '#ec4899', '#c084fc', '#f472b6']
+                });
+                confetti({
+                    particleCount: 6,
+                    angle: 120,
+                    spread: 55,
+                    origin: { x: 1 },
+                    colors: ['#a855f7', '#ec4899', '#c084fc', '#f472b6']
+                });
+
+                if (Date.now() < end) {
+                    requestAnimationFrame(frame);
+                }
+            }());
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            createBgHearts();
+            updateCounter();
+            setInterval(updateCounter, 1000);
+        };
+    </script>
+</body>
+</html>
+```
